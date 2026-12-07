@@ -203,6 +203,7 @@ mod tests {
         assert_ne!(vc, new_signed_vc);
     }
 
+    #[cfg(feature = "schema-url")]
     #[test]
     #[ignore]
     fn sign_with_schema_check_url() {
@@ -221,6 +222,7 @@ mod tests {
         assert!(serde_json::to_string(&signed_vc).is_ok());
     }
 
+    #[cfg(feature = "schema-url")]
     #[test]
     fn sign_with_schema_check_url_fails() {
         let vc: UnsignedVerifiableCredential = serde_json::from_str(include_str!(
@@ -508,6 +510,7 @@ mod tests {
 
     /// A `SchemaSource::Url` that cannot be fetched surfaces as `VcError::SchemaFetch`.
     /// Port 1 is reliably closed, so the connection fails without needing the network.
+    #[cfg(feature = "schema-url")]
     #[test]
     fn schema_url_fetch_failure_is_schema_fetch_error() {
         let vc: UnsignedVerifiableCredential = serde_json::from_str(include_str!(

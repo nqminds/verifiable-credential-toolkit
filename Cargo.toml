@@ -20,7 +20,8 @@ chrono = { version = "0.4.39", features = ["serde"] }
 serde_with = "3.12.0"
 ed25519-dalek = { version = "2.1.1", features = ["serde"] }
 jsonschema = { version = "0.28.3", default-features = false }
-reqwest = { version = "0.12.12", features = ["blocking"] }
+# Only for SchemaSource::Url (schema-url feature). Pulls in the system TLS library (OpenSSL on Linux).
+reqwest = { version = "0.12.12", features = ["blocking"], optional = true }
 url = { version = "2.5.4", features = ["serde"] }
 clap = { version = "4.5.27", features = ["derive"] }
 protobuf = "3.7.2"
@@ -31,6 +32,12 @@ serde_jcs = "0.2.0"
 ml-dsa = "0.1.1"
 multibase = "0.9.2"
 getrandom_v04 = { version = "0.4", package = "getrandom", features = ["sys_rng"] }
+
+[features]
+default = ["schema-url"]
+# Fetch JSON Schemas over HTTP with SchemaSource::Url (native only). Turn off with
+# default-features = false to drop reqwest and its TLS dependency.
+schema-url = ["dep:reqwest"]
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 wasm-bindgen = { version = "0.2", features = ["serde"] }

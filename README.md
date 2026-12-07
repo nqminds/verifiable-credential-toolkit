@@ -806,7 +806,7 @@ All fallible operations return `Result<_, VcError>` — a typed error enum you c
 
 `SigningKey` and `VerifyingKey` are distinct types that each carry their `Algorithm` (Ed25519 or an ML-DSA parameter set), so a private and public key can never be swapped at a call site — the mismatch is a compile error — and `sign` / `verify` read the algorithm from the key.
 
-`SchemaSource` selects where the JSON Schema comes from: `SchemaSource::None`, `SchemaSource::Inline(&Value)`, or `SchemaSource::Url(&str)` (native only). To validate and sign in one expression: `vc.validate(&schema).and_then(|()| vc.sign(&signing_key))`.
+`SchemaSource` selects where the JSON Schema comes from: `SchemaSource::None`, `SchemaSource::Inline(&Value)`, or `SchemaSource::Url(&str)` (native only, with the `schema-url` feature, which is on by default). Build with `default-features = false` to leave out `SchemaSource::Url` and its HTTP client (reqwest), which removes the dependency on the system TLS library (OpenSSL on Linux). To validate and sign in one expression: `vc.validate(&schema).and_then(|()| vc.sign(&signing_key))`.
 
 #### Serialization formats (CBOR / Protobuf)
 
