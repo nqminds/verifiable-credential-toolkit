@@ -11,6 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Trusted publishing: npm exchanges this job's GitHub OIDC token for a short-lived
+      # publish token, so no NPM_TOKEN secret is needed.
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
@@ -22,7 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          registry-url: "https://registry.npmjs.org"
+          # No registry-url: it writes an .npmrc that reads NODE_AUTH_TOKEN, and a token
+          # there can take precedence over OIDC. npm defaults to registry.npmjs.org.
+
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
+      - name: Update npm
+        run: npm install -g npm@latest
 
       - name: Build WASM package (Node.js target)
         run: wasm-pack build --target nodejs --out-dir pkg
@@ -30,10 +38,9 @@ jobs:
       - name: Copy TypeScript declarations
         run: cp verifiable_credential_toolkit.d.ts pkg/verifiable_credential_toolkit.d.ts
 
+      # Authenticates with OIDC via the trusted publisher configured for this package on
+      # npmjs.com (repository nqminds/verifiable-credential-toolkit, workflow publish-npm.yml).
+      # npm adds provenance automatically.
       - name: Publish to npm
         working-directory: pkg
-        run: |
-          npm set //registry.npmjs.org/:_authToken=$NODE_AUTH_TOKEN
-          npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
