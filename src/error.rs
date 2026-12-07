@@ -15,7 +15,7 @@ pub enum VcError {
 
     /// Failed to fetch a schema referenced by
     /// [`SchemaSource::Url`](crate::SchemaSource::Url).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(feature = "schema-url", not(target_arch = "wasm32")))]
     #[error("failed to fetch schema from URL: {0}")]
     SchemaFetch(#[from] reqwest::Error),
 

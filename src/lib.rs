@@ -382,8 +382,9 @@ pub enum SchemaSource<'a> {
     None,
     /// Validate against an in-memory JSON Schema document.
     Inline(&'a Value),
-    /// Fetch the JSON Schema from a URL, then validate. Not available on `wasm32`.
-    #[cfg(not(target_arch = "wasm32"))]
+    /// Fetch the JSON Schema from a URL, then validate. Needs the `schema-url` feature
+    /// (on by default); not available on `wasm32`.
+    #[cfg(all(feature = "schema-url", not(target_arch = "wasm32")))]
     Url(&'a str),
 }
 
@@ -394,7 +395,7 @@ impl SchemaSource<'_> {
         match self {
             SchemaSource::None => Ok(None),
             SchemaSource::Inline(schema) => Ok(Some(Value::clone(schema))),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(all(feature = "schema-url", not(target_arch = "wasm32")))]
             SchemaSource::Url(url) => {
                 let schema_text = reqwest::blocking::get(*url)?.text()?;
                 let schema: Value = serde_json::from_str(&schema_text)?;

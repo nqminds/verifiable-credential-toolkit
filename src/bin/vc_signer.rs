@@ -31,11 +31,11 @@ enum Commands {
         output_vc: PathBuf,
 
         /// Optional schema file path for validation
-        #[arg(short, long, conflicts_with = "schema_url")]
+        #[arg(short, long)]
         schema: Option<PathBuf>,
 
         /// Optional schema URL for validation
-        #[cfg(not(target_arch = "wasm32"))] // Only compile schema_url when not targeting wasm32
+        #[cfg(all(feature = "schema-url", not(target_arch = "wasm32")))] // needs the schema-url feature
         #[arg(short = 'u', long, conflicts_with = "schema")]
         schema_url: Option<String>,
     },
@@ -61,7 +61,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             key,
             output_vc,
             schema,
-            #[cfg(not(target_arch = "wasm32"))] // Only compile schema_url when not targeting wasm32
+            #[cfg(all(feature = "schema-url", not(target_arch = "wasm32")))]
             schema_url,
         } => {
             // Read the unsigned VC file
@@ -96,14 +96,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let schema_source = if let Some(ref schema_json) = inline_schema {
                 SchemaSource::Inline(schema_json)
             } else {
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(all(feature = "schema-url", not(target_arch = "wasm32")))]
                 {
                     match &schema_url {
                         Some(url) => SchemaSource::Url(url.as_str()),
                         None => SchemaSource::None,
                     }
                 }
-                #[cfg(target_arch = "wasm32")]
+                #[cfg(not(all(feature = "schema-url", not(target_arch = "wasm32"))))]
                 {
                     SchemaSource::None
                 }
